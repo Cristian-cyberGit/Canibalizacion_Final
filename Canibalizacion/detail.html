@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Canibalización | Goodyear Planta L504</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #002855;
+            --primary-dark: #001a38;
+            --accent-yellow: #FFDD00;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #166534;
+            --danger: #991b1b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+        .navbar {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand { font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 800; color: var(--accent-yellow); }
+        .btn-back { color: white; text-decoration: none; font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; }
+
+        .container { max-width: 1000px; margin: 2rem auto; padding: 0 1.5rem; }
+
+        .header-section { margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--accent-yellow); padding-bottom: 1rem; }
+        .record-id { font-family: 'Outfit', sans-serif; font-size: 2rem; color: var(--primary); }
+        .status-badge { padding: 0.5rem 1rem; border-radius: 2rem; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; width: 240px; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+        .status-pending { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+        .status-normalized { background: #dcfce7; color: #166534; border: 1px solid #22c55e; }
+        
+        .badge-sap-manual {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #f87171;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            width: 240px;
+        }
+        .badge-sap-manual::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            background: #ef4444;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .badge-sap-official {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #3b82f6;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            width: 240px;
+        }
+        .badge-sap-official::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .card { background: var(--card); border-radius: 1rem; border: 1px solid var(--border); padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .full-width { grid-column: span 2; }
+
+        h3 { font-family: 'Outfit', sans-serif; font-size: 1.1rem; color: var(--primary); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+        .label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem; }
+        .value { font-size: 1rem; font-weight: 500; margin-bottom: 1rem; }
+        .value-large { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+
+        .machine-flow { display: flex; align-items: center; gap: 1.5rem; background: #f1f5f9; padding: 1.5rem; border-radius: 0.75rem; margin-top: 0.5rem; }
+        .machine-box { flex: 1; }
+        .flow-arrow { font-size: 2rem; color: var(--primary); font-weight: 800; }
+
+        .email-tag { display: inline-flex; align-items: center; gap: 0.5rem; background: #eff6ff; color: #1e40af; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.85rem; font-weight: 500; margin-top: 0.25rem; }
+        
+        .plan-box { background: #fffbeb; border-left: 4px solid var(--accent-yellow); padding: 1rem; border-radius: 0 0.5rem 0.5rem 0; margin-top: 0.5rem; }
+
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } .full-width { grid-column: span 1; } }
+
+        /* Estilos del Botón de Edición */
+        .btn-edit-date {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--primary);
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.25rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-edit-date:hover {
+            background-color: var(--border);
+            transform: scale(1.1);
+        }
+
+        /* Estilos de Modales */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            width: 90%;
+            max-width: 420px;
+            border-radius: 1rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            animation: fadeInModal 0.2s ease-out;
+        }
+
+        @keyframes fadeInModal {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            border-bottom: 3px solid var(--accent-yellow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: var(--accent-yellow);
+            font-weight: 800;
+            text-transform: uppercase;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 1.75rem;
+            cursor: pointer;
+            color: var(--accent-yellow);
+            line-height: 1;
+            transition: transform 0.2s;
+        }
+        .btn-close:hover {
+            transform: scale(1.1);
+            color: #fff;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 40, 85, 0.1);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--primary);
+            color: var(--accent-yellow);
+            border: 2px solid var(--accent-yellow);
+            border-radius: 0.5rem;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+        .btn-submit:hover {
+            background-color: var(--primary-dark);
+            color: white;
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            display: none;
+            font-weight: 600;
+        }
+
+        /* Historial de Cambios UI */
+        .history-list {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            margin-top: 0.75rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .history-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        .history-user {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .history-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .history-details {
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="history.html" class="btn-back">← Volver al Historial</a>
+        <div class="navbar-brand">GOODYEAR | INGENIERÍA</div>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <div id="sessionIndicator" style="display: none; font-size: 0.85rem; background: rgba(255,255,255,0.1); padding: 0.4rem 0.8rem; border-radius: 4px; align-items: center; gap: 0.5rem;">
+                <span id="sessionUserName" style="font-weight: 700; color: var(--accent-yellow);"></span>
+                <button onclick="cerrarSesion()" style="background: none; border: none; color: #fff; cursor: pointer; text-decoration: underline; font-size: 0.8rem; padding: 0;">(Salir)</button>
+            </div>
+            <div style="font-size: 0.8rem; opacity: 0.8;">Planta L504 - Sistema de Activos</div>
+        </div>
+    </nav>
+
+    <div class="container" id="content">
+        <!-- Cargando... -->
+        <div style="text-align: center; padding: 5rem; color: var(--text-muted);">
+            <h2>Cargando detalle del registro...</h2>
+        </div>
+    </div>
+
+    <!-- Modal de Login -->
+    <div id="modalLogin" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Ingreso Autorizado</h2>
+                <button type="button" class="btn-close" onclick="cerrarModal('modalLogin')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    Esta acción requiere privilegios de <strong>Planificador</strong> o <strong>Ingeniero de Confiabilidad</strong>.
+                </p>
+                <form id="formLogin" onsubmit="procesarLogin(event)">
+                    <div class="form-group">
+                        <label>Usuario</label>
+                        <input type="text" id="loginUsuario" class="form-control" placeholder="Ingrese su usuario" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña</label>
+                        <input type="password" id="loginContrasena" class="form-control" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Iniciar Sesión</button>
+                    <div id="loginError" class="error-msg">Usuario o contraseña incorrectos</div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Edición de Fecha -->
+    <div id="modalEditarFecha" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Modificar Fecha de Reposición</h2>
+                <button type="button" class="btn-close" onclick="cerrarModal('modalEditarFecha')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="formEditarFecha" onsubmit="procesarEdicionFecha(event)">
+                    <div class="form-group">
+                        <label>Nueva Fecha Estimada de Reposición</label>
+                        <input type="date" id="nuevaFechaInput" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Guardar Cambios</button>
+                    <div id="editError" class="error-msg">Error al actualizar la fecha</div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Funciones de control de modales
+        function abrirModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.style.display = 'flex';
+                const error = modal.querySelector('.error-msg');
+                if (error) error.style.display = 'none';
+            }
+        }
+
+        function cerrarModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.style.display = 'none';
+        }
+
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+            }
+        });
+
+        // Actualizar indicador de usuario en Navbar
+        function actualizarIndicadorSesion() {
+            const token = sessionStorage.getItem('session_token');
+            const ind = document.getElementById('sessionIndicator');
+            const nameSpan = document.getElementById('sessionUserName');
+            if (token && ind && nameSpan) {
+                const nombre = sessionStorage.getItem('session_nombre');
+                const rol = sessionStorage.getItem('session_rol');
+                nameSpan.innerText = `👤 ${nombre} (${rol})`;
+                ind.style.display = 'flex';
+            } else if (ind) {
+                ind.style.display = 'none';
+            }
+        }
+
+        // Cierre de Sesión (Logout)
+        window.cerrarSesion = async function() {
+            const token = sessionStorage.getItem('session_token');
+            if (token) {
+                try {
+                    await fetch('/api/logout', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ token })
+                    });
+                } catch (err) {
+                    console.error("Error al notificar logout al backend:", err);
+                }
+            }
+            sessionStorage.removeItem('session_token');
+            sessionStorage.removeItem('session_usuario');
+            sessionStorage.removeItem('session_rol');
+            sessionStorage.removeItem('session_nombre');
+            
+            actualizarIndicadorSesion();
+        }
+
+        // Temporizador de inactividad (auto-logout en 10 minutos)
+        let inactivityTimer;
+        function resetInactivityTimer() {
+            clearTimeout(inactivityTimer);
+            inactivityTimer = setTimeout(() => {
+                if (sessionStorage.getItem('session_token')) {
+                    cerrarSesion();
+                    alert("Tu sesión ha expirado por inactividad.");
+                }
+            }, 600000); // 10 minutos
+        }
+
+        // Registrar eventos para reiniciar el temporizador
+        ['click', 'mousemove', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
+            document.addEventListener(evt, resetInactivityTimer, true);
+        });
+
+        // Inicializar
+        resetInactivityTimer();
+        actualizarIndicadorSesion();
+
+        // Variable para controlar la acción pendiente tras iniciar sesión
+        window.accionPendiente = null;
+
+        // Abrir edición de fecha (verifica sesión previa)
+        window.abrirEdicionFecha = function(fechaActual) {
+            const token = sessionStorage.getItem('session_token');
+            if (!token) {
+                window.accionPendiente = { tipo: 'editar_fecha', data: fechaActual };
+                abrirModal('modalLogin');
+            } else {
+                const dateInput = document.getElementById('nuevaFechaInput');
+                if (dateInput) dateInput.value = fechaActual;
+                abrirModal('modalEditarFecha');
+            }
+        }
+
+        // Procesar Inicio de Sesión
+        async function procesarLogin(event) {
+            event.preventDefault();
+            const usuario = document.getElementById('loginUsuario').value.trim();
+            const contrasena = document.getElementById('loginContrasena').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usuario, contrasena })
+                });
+
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    sessionStorage.setItem('session_token', data.token);
+                    sessionStorage.setItem('session_usuario', data.usuario);
+                    sessionStorage.setItem('session_rol', data.rol);
+                    sessionStorage.setItem('session_nombre', data.nombre);
+                    
+                    actualizarIndicadorSesion();
+                    cerrarModal('modalLogin');
+                    
+                    if (window.accionPendiente) {
+                        if (window.accionPendiente.tipo === 'editar_fecha') {
+                            abrirEdicionFecha(window.accionPendiente.data);
+                        } else if (window.accionPendiente.tipo === 'normalizar') {
+                            confirmarNormalizacion(window.accionPendiente.data);
+                        }
+                        window.accionPendiente = null;
+                    } else {
+                        const params = new URLSearchParams(window.location.search);
+                        const id = params.get('id');
+                        const responseReg = await fetch(`/api/registros/${id}`);
+                        const reg = await responseReg.json();
+                        abrirEdicionFecha(reg.tiempo_reposicion);
+                    }
+                } else {
+                    errorDiv.innerText = data.detail || 'Usuario o contraseña incorrectos';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (err) {
+                console.error(err);
+                errorDiv.innerText = 'Error al conectar con el servidor';
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // Procesar Edición de Fecha
+        async function procesarEdicionFecha(event) {
+            event.preventDefault();
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            const nuevaFecha = document.getElementById('nuevaFechaInput').value;
+            const token = sessionStorage.getItem('session_token');
+            const errorDiv = document.getElementById('editError');
+
+            if (!id || !nuevaFecha || !token) {
+                alert('Faltan datos requeridos.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/registros/editar_fecha', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ registro_id: id, nueva_fecha: nuevaFecha, token: token })
+                });
+
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    cerrarModal('modalEditarFecha');
+                    location.reload();
+                } else {
+                    errorDiv.innerText = data.detail || 'Error al actualizar la fecha';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (err) {
+                console.error(err);
+                errorDiv.innerText = 'Error de conexión';
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // Cargar Historial de Cambios en la UI
+        async function cargarHistorialCambios(registroId) {
+            const section = document.getElementById('sectionHistorialFecha');
+            const list = document.getElementById('listaHistorialFecha');
+            if (!section || !list) return;
+
+            try {
+                const response = await fetch(`/api/registros/${registroId}/historial`);
+                if (!response.ok) return;
+                
+                const data = await response.json();
+                const historial = data.historial || [];
+
+                if (historial.length > 0) {
+                    section.style.display = 'block';
+                    list.innerHTML = historial.map(h => {
+                        let detalleTexto = "";
+                        if (h.campo_modificado === 'normalizado') {
+                            detalleTexto = `Cambió el estado a <strong>${h.valor_nuevo}</strong> (era ${h.valor_anterior})`;
+                        } else {
+                            detalleTexto = `Cambió la fecha estimada de reposición de <code>${h.valor_anterior}</code> a <code>${h.valor_nuevo}</code>`;
+                        }
+                        return `
+                            <div class="history-item">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <span class="history-user">👤 ${h.usuario}</span>
+                                    <span class="history-date">🕒 ${h.fecha_cambio}</span>
+                                </div>
+                                <span class="history-details">${detalleTexto}</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (err) {
+                console.error("Error al cargar historial:", err);
+            }
+        }
+
+        async function cargarDetalle() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            if (!id) {
+                document.getElementById('content').innerHTML = "<h1>Error: No se proporcionó un ID de registro.</h1>";
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/registros/${id}`);
+                const r = await response.json();
+
+                if (r.error) {
+                    document.getElementById('content').innerHTML = `<h1>Error: ${r.error}</h1>`;
+                    return;
+                }
+
+                const statusClass = r.normalizado ? 'status-normalized' : 'status-pending';
+                const statusText = r.normalizado ? '🟢 Repuesto Normalizado' : '🟡 Pendiente de Reposición';
+
+                document.getElementById('content').innerHTML = `
+                    <div class="header-section">
+                        <div>
+                            <div class="label">Registro de Canibalización</div>
+                            <h1 class="record-id">#${r.id.substring(r.id.length - 8)}</h1>
+                            <div style="font-size: 1.1rem; color: var(--primary); font-weight: 700; margin-bottom: 0.25rem;">Orden de Trabajo: ${r.orden_trabajo || 'N/A'}</div>
+                            <div style="font-size: 0.9rem; color: var(--text-muted);">Registrado el ${r.fecha_registro} por <b>${r.usuario_registro || 'Sistema'}</b></div>
+                        </div>
+                        <div style="text-align: right;">
+                            ${(r.codigo_bodega === 'SIN UBICACIÓN DESIGNADA' || !r.repuesto_codigo) 
+                                ? `<div class="badge-sap-manual">⚠️ Sin Código de bodega</div>` 
+                                : `<div class="badge-sap-official">✅ Código Oficial SAP</div>`
+                            }
+                            <br>
+                            <div class="${statusClass} status-badge" style="display: inline-block;">${statusText}</div>
+                        </div>
+                    </div>
+
+                    <div class="card full-width" style="margin-bottom: 2rem;">
+                        <h3>🔄 Flujo de Canibalización</h3>
+                        <div class="machine-flow">
+                            <div class="machine-box">
+                                <div class="label" style="color: var(--danger);">Origen (Donante)</div>
+                                <div class="value-large">${r.maquina_donante.split(' > ').pop()}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">${r.maquina_donante}</div>
+                            </div>
+                            <div class="flow-arrow">➔</div>
+                            <div class="machine-box">
+                                <div class="label" style="color: var(--success);">Destino (Receptora)</div>
+                                <div class="value-large">${r.maquina_receptora.split(' > ').pop()}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">${r.maquina_receptora}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid">
+                        <div class="card">
+                            <div class="label">Información del Repuesto</div>
+                            <div class="value-large" style="color: var(--primary);">${r.repuesto_nombre || 'N/A'}</div>
+                            
+                            <div class="label">Código SAP / PN</div>
+                            <div class="value" style="color: #0369a1; font-weight: 700;">${r.repuesto_codigo || 'SIN CÓDIGO'}</div>
+                            
+                            <div class="label">Descripción Técnica</div>
+                            <div class="value" style="font-size: 0.9rem;">${r.repuesto_descripcion}</div>
+                            
+                            <div class="grid" style="margin-bottom:0;">
+                                <div>
+                                    <div class="label">Cantidad</div>
+                                    <div class="value">${r.cantidad} UN</div>
+                                </div>
+                                <div>
+                                    <div class="label">Ubicación Bodega</div>
+                                    <div class="value" style="font-family: monospace;">${r.codigo_bodega || 'N/A'}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3>👥 Personal Involucrado</h3>
+                            <div class="label">Retirado por (Técnico)</div>
+                            <div class="value">${r.retirado_por}</div>
+                            <div class="email-tag">📧 ${r.correo_tecnico || 'Sin correo registrado'}</div>
+
+                            <div style="height: 1.5rem;"></div>
+
+                            <div class="label">Responsable (Planner / Ing)</div>
+                            <div class="value">${r.responsable_reposicion}</div>
+                            <div class="email-tag">📧 ${r.correo_responsable || 'Sin correo registrado'}</div>
+
+                            <div style="height: 1.5rem;"></div>
+                            
+                            <div class="label">Personal de Bodega</div>
+                            <div class="value">📦 ${r.personal_bodega || 'No especificado'}</div>
+
+                            <div style="height: 1.5rem;"></div>
+                            <div style="border-top: 1px dashed var(--border); padding-top: 1rem;">
+                                <div class="label" style="font-weight: 700; color: var(--primary);">🏢 Encargados de Área (Estructura Interna)</div>
+                                <div id="encargadosAreaDetail" style="margin-top: 0.5rem; font-size: 0.8rem; display: flex; flex-direction: column; gap: 0.4rem;">
+                                    <span style="color: var(--text-muted);">Cargando encargados de área...</span>
+                                </div>
+                                <div style="margin-top: 1rem;">
+                                    <a id="btnMailtoDetail" href="#" target="_blank" class="btn-primary" style="display: inline-block; padding: 0.6rem 1rem; font-size: 0.85rem; text-decoration: none; text-align: center; width: 100%; border-radius: 0.5rem;">
+                                        ✉️ Redactar Correo Notificación
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card full-width">
+                            <h3>📝 Justificación y Plan de Acción</h3>
+                            <div class="grid">
+                                <div>
+                                    <div class="label">Razón de la Canibalización</div>
+                                    <div class="value">${r.razon}</div>
+                                </div>
+                                <div>
+                                    <div class="label">Fecha Estimada Reposición</div>
+                                    <div class="value-large" style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <span>${r.tiempo_reposicion}</span>
+                                        <button type="button" class="btn-edit-date" onclick="abrirEdicionFecha('${r.tiempo_reposicion}')" title="Editar fecha de reposición">✏️</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="label">Plan de Acción Preventivo</div>
+                            <div class="plan-box">${r.plan_accion}</div>
+
+                            ${r.comentarios ? `
+                                <div style="margin-top: 1.5rem;">
+                                    <div class="label">Comentarios Adicionales</div>
+                                    <div class="value" style="font-style: italic;">"${r.comentarios}"</div>
+                                </div>
+                            ` : ''}
+
+                            <div id="sectionHistorialFecha" style="margin-top: 2rem; border-top: 1px dashed var(--border); padding-top: 1rem; display: none;">
+                                <div class="label" style="font-weight: 700; color: var(--primary);">📜 Historial de Cambios de Fecha</div>
+                                <div id="listaHistorialFecha" class="history-list">
+                                    <!-- Se llenará dinámicamente -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center;">
+                        <button onclick="confirmarNormalizacion('${r.id}')" style="padding: 1rem 2.5rem; background: var(--primary); color: var(--accent-yellow); border: 2px solid var(--accent-yellow); border-radius: 0.75rem; font-weight: 800; cursor: pointer; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: inline-flex; align-items: center; gap: 0.75rem;">
+                            ${r.normalizado ? '↩️ PENDIENTE' : '✅ NORMALIZADO'}
+                        </button>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 3rem; opacity: 0.6; font-size: 0.8rem;">
+                        Documento generado automáticamente por el Sistema de Canibalización Goodyear Planta L504.<br>
+                        Basado en el procedimiento oficial PMAN-7503.
+                    </div>
+                `;
+
+                // Cargar el historial de cambios de fecha
+                cargarHistorialCambios(id);
+
+                // Cargar encargados de área y generar mailto
+                cargarEncargadosAreaDetail(r);
+            } catch (error) {
+                console.error(error);
+                document.getElementById('content').innerHTML = "<h1>Error al cargar los datos del servidor.</h1>";
+            }
+        }
+
+        async function cargarEncargadosAreaDetail(r) {
+            try {
+                const response = await fetch(`/api/encargados-area?path_donante=${encodeURIComponent(r.maquina_donante || '')}&path_receptora=${encodeURIComponent(r.maquina_receptora || '')}`);
+                const data = await response.json();
+                const container = document.getElementById('encargadosAreaDetail');
+                const btnMail = document.getElementById('btnMailtoDetail');
+                
+                if (!container) return;
+
+                const combinados = data.combinados || [];
+                if (combinados.length === 0) {
+                    container.innerHTML = '<span style="color: var(--text-muted);">No se encontraron encargados específicos para estas áreas.</span>';
+                } else {
+                    container.innerHTML = combinados.map(c => `
+                        <div style="background: #f8fafc; padding: 0.4rem 0.6rem; border-radius: 0.375rem; border: 1px solid #e2e8f0;">
+                            <strong style="color: #0369a1;">[${c.cargo}]</strong> ${c.nombre} <br>
+                            <small style="color: #64748b;">📧 ${c.correo || 'Sin correo'}</small>
+                        </div>
+                    `).join('');
+                }
+
+                if (btnMail) {
+                    let toList = data.correos_notificacion || [];
+                    if (r.correo_tecnico && !toList.includes(r.correo_tecnico)) toList.push(r.correo_tecnico);
+                    if (r.correo_responsable && !toList.includes(r.correo_responsable)) toList.push(r.correo_responsable);
+
+                    const tieneBodegaValida = r.codigo_bodega && r.codigo_bodega !== 'SIN UBICACIÓN DESIGNADA';
+                    if (tieneBodegaValida && r.correo_bodega && !toList.includes(r.correo_bodega)) {
+                        toList.push(r.correo_bodega);
+                    }
+                    const pbText = tieneBodegaValida ? (r.personal_bodega || 'No especificado') : 'No aplica (Sin ubicación en bodega - Gestión de Planner / Ing. Mtto)';
+
+                    const subject = encodeURIComponent(`[CANIBALIZACIÓN] Notificación de Cambio de Repuesto - OT: ${r.orden_trabajo || 'S/N'}`);
+                    const bodyText = `Estimados,
+
+Se comparte la información correspondiente al registro oficial de canibalización de repuesto (PMAN-7503):
+
+• Registro ID: #${r.id}
+• Orden de Trabajo (OT): ${r.orden_trabajo || 'N/A'}
+• Máquina Donante: ${r.maquina_donante || 'N/A'}
+• Máquina Receptora: ${r.maquina_receptora || 'N/A'}
+• Repuesto: ${r.repuesto_nombre || 'N/A'} (Código: ${r.repuesto_codigo || 'SIN CÓDIGO'})
+• Cantidad: ${r.cantidad} UN
+• Retirado por: ${r.retirado_por}
+• Responsable por Reponer: ${r.responsable_reposicion}
+• Personal de Bodega: ${pbText}
+• Fecha Estimada Reposición: ${r.tiempo_reposicion}
+• Razón: ${r.razon}
+• Plan de Acción: ${r.plan_accion}
+
+--------------------------------------------------
+Mensaje generado automáticamente por el Sistema de Registro de Canibalización L504.`;
+
+                    btnMail.href = `mailto:${toList.join(',')}?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
+                }
+            } catch (err) {
+                console.error("Error al cargar encargados en detalle:", err);
+            }
+        }
+
+        async function confirmarNormalizacion(id) {
+            const token = sessionStorage.getItem('session_token');
+            if (!token) {
+                window.accionPendiente = { tipo: 'normalizar', data: id };
+                abrirModal('modalLogin');
+                return;
+            }
+
+            const confirmacion = confirm("ATENCIÓN: Esta acción solo debe ser realizada por el Planificador o el Ingeniero de Confiabilidad.\n\n¿Desea cambiar el estado de este repuesto?");
+            if (confirmacion) {
+                try {
+                    const response = await fetch(`/api/normalizar/${id}`, { 
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ token: token })
+                    });
+                    const resData = await response.json();
+                    if (response.ok && resData.success) {
+                        // Recargar la página para ver los cambios
+                        location.reload();
+                    } else {
+                        alert(resData.detail || resData.error || 'Error al actualizar el estado.');
+                    }
+                } catch (error) {
+                    console.error("Error:", error);
+                    alert('Error de conexión.');
+                }
+            }
+        }
+
+        cargarDetalle();
+    </script>
+</body>
+</html>
